@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Smart Parking System - Login</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+padding-top:80px;
+background-image:url("https://images.unsplash.com/photo-1503376780353-7e6692767b70");
+background-size:cover;
+background-position:center;
+background-repeat:no-repeat;
+}
+
+body::before{
+content:"";
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.55);
+z-index:-1;
+}
+
+/* Navbar */
+
+nav{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+padding:15px 50px;
+background:rgba(0,0,0,0.85);
+display:flex;
+justify-content:space-between;
+align-items:center;
+z-index:1000;
+}
+
+.logo{
+font-size:32px;
+font-weight:bold;
+color:aqua;
+}
+
+nav ul{
+display:flex;
+list-style:none;
+}
+
+nav ul li{
+margin-left:25px;
+}
+
+nav ul li a{
+text-decoration:none;
+color:white;
+font-size:18px;
+font-weight:bold;
+transition:0.3s;
+}
+
+nav ul li a:hover{
+color:aqua;
+}
+
+/* Login Box */
+
+.login-box{
+background:rgba(255,255,255,0.95);
+padding:40px;
+border-radius:12px;
+width:380px;
+box-shadow:0 0 20px rgba(0,0,0,0.4);
+text-align:center;
+}
+
+.login-box h2{
+margin-bottom:20px;
+color:#333;
+}
+
+input,
+select{
+width:100%;
+padding:12px;
+margin:10px 0;
+border:1px solid #ccc;
+border-radius:6px;
+font-size:15px;
+}
+
+button{
+width:100%;
+padding:12px;
+background:#4CAF50;
+color:white;
+border:none;
+border-radius:6px;
+cursor:pointer;
+font-size:16px;
+transition:0.3s;
+}
+
+button:hover{
+background:#388e3c;
+transform:scale(1.03);
+}
+
+.register-link{
+margin-top:15px;
+font-size:14px;
+}
+
+.register-link a{
+color:#007BFF;
+text-decoration:none;
+font-weight:bold;
+}
+
+.register-link a:hover{
+text-decoration:underline;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+
+<nav>
+
+<div class="logo">
+🚗 Smart Parking
+</div>
+
+<ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="#">About</a></li>
+<li><a href="#">Contact</a></li>
+<li><a href="login.html">Login</a></li>
+</ul>
+
+</nav>
+
+<!-- Login Form -->
+
+<div class="login-box">
+
+<h2>🚗 Smart Parking Login</h2>
+
+<form onsubmit="login(event)">
+
+<input
+type="text"
+id="username"
+placeholder="Enter Username"
+required>
+
+<input
+type="password"
+id="password"
+placeholder="Enter Password"
+required>
+
+<select id="role" required>
+<option value="">Select Login Type</option>
+<option value="admin">Admin</option>
+<option value="customer">Customer</option>
+</select>
+
+<button type="submit">
+Login
+</button>
+
+</form>
+
+<div class="register-link">
+Don't have an account?
+<a href="register.html">Register</a>
+</div>
+
+</div>
+
+<script>
+
+async function login(event){
+
+event.preventDefault();
+
+let username =
+document.getElementById("username").value;
+
+let password =
+document.getElementById("password").value;
+
+let role =
+document.getElementById("role").value;
+
+if(role===""){
+alert("Please Select Login Type");
+return;
+}
+
+/* Admin Login */
+
+if(
+username==="admin" &&
+password==="admin123" &&
+role==="admin"
+){
+
+localStorage.setItem(
+"activeUser",
+"Admin"
+);
+
+localStorage.setItem(
+"userRole",
+"admin"
+);
+
+alert("✅ Admin Login Success");
+
+window.location.href=
+"admin-dashboard.html";
+
+return;
+
+}
+
+/* Customer Login */
+
+if(role==="customer"){
+
+try{
+
+let res = await fetch(
+"http://localhost:5000/api/users/login",
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+username,
+password
+})
+}
+);
+
+let data = await res.json();
+
+alert(data.message);
+
+if(data.message==="Login Success"){
+
+localStorage.setItem(
+"activeUser",
+username
+);
+
+localStorage.setItem(
+"userRole",
+"customer"
+);
+
+window.location.href=
+"dashboard.html";
+
+}
+
+}
+catch(error){
+
+alert("❌ Server Error");
+
+console.log(error);
+
+}
+
+}
+
+}
+
+</script>
+
+</body>
+</html>

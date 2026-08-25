@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Manage Parking Slots</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI;
+}
+
+body{
+background:url("https://images.unsplash.com/photo-1503376780353-7e6692767b70");
+background-size:cover;
+background-position:center;
+min-height:100vh;
+}
+
+body::before{
+content:"";
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.75);
+z-index:-1;
+}
+
+.container{
+padding:30px;
+text-align:center;
+color:white;
+}
+
+h1{
+margin-bottom:20px;
+}
+
+/* Overview Cards */
+
+.cards{
+display:flex;
+justify-content:center;
+flex-wrap:wrap;
+gap:20px;
+margin-bottom:30px;
+}
+
+.card{
+width:220px;
+padding:20px;
+border-radius:15px;
+background:rgba(255,255,255,0.15);
+backdrop-filter:blur(10px);
+}
+
+.card h3{
+margin-bottom:10px;
+}
+
+.card h1{
+color:#00ffd5;
+}
+
+/* Slot Grid */
+
+.slots{
+display:grid;
+grid-template-columns:repeat(4,130px);
+gap:20px;
+justify-content:center;
+margin-top:20px;
+}
+
+.slot{
+width:120px;
+height:120px;
+border-radius:15px;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+font-weight:bold;
+cursor:pointer;
+transition:0.3s;
+}
+
+.slot:hover{
+transform:scale(1.05);
+}
+
+.available{
+background:#27ae60;
+}
+
+.booked{
+background:#e74c3c;
+}
+
+/* Modal */
+
+.modal{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.8);
+justify-content:center;
+align-items:center;
+}
+
+.modal-content{
+background:white;
+color:black;
+padding:30px;
+border-radius:15px;
+width:450px;
+text-align:left;
+}
+
+.modal-content h2{
+text-align:center;
+margin-bottom:20px;
+}
+
+.modal-content p{
+margin:10px 0;
+font-size:18px;
+}
+
+.btn{
+padding:10px 15px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+margin-top:15px;
+}
+
+.free{
+background:#27ae60;
+color:white;
+}
+
+.delete{
+background:#e74c3c;
+color:white;
+}
+
+.close{
+background:#3498db;
+color:white;
+}
+
+.back{
+margin-top:30px;
+padding:12px 20px;
+background:#3498db;
+color:white;
+border:none;
+border-radius:8px;
+cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🚗 Manage Parking Slots</h1>
+
+<!-- Overview -->
+
+<div class="cards">
+
+<div class="card">
+<h3>Total Slots</h3>
+<h1>8</h1>
+</div>
+
+<div class="card">
+<h3>Booked Slots</h3>
+<h1 id="bookedCount">0</h1>
+</div>
+
+<div class="card">
+<h3>Available Slots</h3>
+<h1 id="availableCount">0</h1>
+</div>
+
+<div class="card">
+<h3>Revenue</h3>
+<h1 id="revenue">₹0</h1>
+</div>
+
+</div>
+
+<!-- Slot Grid -->
+
+<div class="slots" id="slotGrid"></div>
+
+<button class="back"
+onclick="window.location.href='admin-dashboard.html'">
+⬅ Back To Dashboard
+</button>
+
+</div>
+
+<!-- Slot Details Modal -->
+
+<div id="slotModal" class="modal">
+
+<div class="modal-content">
+
+<h2>Slot Details</h2>
+
+<p><b>Slot:</b> <span id="slotNo"></span></p>
+
+<p><b>Customer:</b> <span id="customer"></span></p>
+
+<p><b>Vehicle:</b> <span id="vehicle"></span></p>
+
+<p><b>Duration:</b> <span id="duration"></span></p>
+
+<p><b>Amount:</b> ₹<span id="amount"></span></p>
+
+<p><b>Booking Time:</b> <span id="bookingTime"></span></p>
+
+<button class="btn free"
+onclick="freeSlot()">
+Free Slot
+</button>
+
+<button class="btn delete"
+onclick="deleteBooking()">
+Delete Booking
+</button>
+
+<button class="btn close"
+onclick="closeModal()">
+Close
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+let currentSlot="";
+
+function loadSlots(){
+
+let grid=document.getElementById("slotGrid");
+
+grid.innerHTML="";
+
+let booked=0;
+let revenue=0;
+
+for(let i=1;i<=8;i++){
+
+let slot=document.createElement("div");
+
+let data=
+localStorage.getItem("slot_"+i);
+
+if(data){
+
+booked++;
+
+let booking=JSON.parse(data);
+
+revenue+=Number(booking.amount || 0);
+
+slot.className="slot booked";
+slot.innerHTML=
+"P"+i+"<br>Booked";
+
+slot.onclick=()=>showDetails(i);
+
+}
+else{
+
+slot.className="slot available";
+slot.innerHTML=
+"P"+i+"<br>Available";
+
+}
+
+grid.appendChild(slot);
+
+}
+
+document.getElementById("bookedCount").innerText=
+booked;
+
+document.getElementById("availableCount").innerText=
+8-booked;
+
+document.getElementById("revenue").innerText=
+"₹"+revenue;
+
+}
+
+function showDetails(slot){
+
+currentSlot=slot;
+
+let data=
+JSON.parse(
+localStorage.getItem("slot_"+slot)
+);
+
+document.getElementById("slotNo").innerText=
+"P"+slot;
+
+document.getElementById("customer").innerText=
+data.username || "-";
+
+document.getElementById("vehicle").innerText=
+data.vehicle || "-";
+
+document.getElementById("duration").innerText=
+data.duration || "-";
+
+document.getElementById("amount").innerText=
+data.amount || "0";
+
+document.getElementById("bookingTime").innerText=
+data.bookingTime || "-";
+
+document.getElementById("slotModal").style.display=
+"flex";
+
+}
+
+function closeModal(){
+
+document.getElementById("slotModal").style.display=
+"none";
+
+}
+
+function freeSlot(){
+
+if(confirm("Free this slot?")){
+
+localStorage.removeItem(
+"slot_"+currentSlot
+);
+
+closeModal();
+
+loadSlots();
+
+}
+
+}
+
+function deleteBooking(){
+
+if(confirm("Delete Booking?")){
+
+localStorage.removeItem(
+"slot_"+currentSlot
+);
+
+closeModal();
+
+loadSlots();
+
+}
+
+}
+
+loadSlots();
+
+</script>
+
+</body>
+</html>

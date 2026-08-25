@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Parking System</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI;
+}
+
+/* Background Image */
+body{
+color:white;
+background:url("https://images.unsplash.com/photo-1503376780353-7e6692767b70");
+background-size:cover;
+background-position:center;
+background-attachment:fixed;
+}
+
+/* Dark Overlay */
+body::before{
+content:"";
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.6);
+z-index:-1;
+}
+
+/* Navbar */
+.navbar{
+display:flex;
+justify-content:space-between;
+padding:15px 50px;
+background:rgba(0,0,0,0.6);
+}
+
+.navbar h2{
+color:#00ffcc;
+}
+
+.navbar a{
+margin:0 10px;
+color:white;
+text-decoration:none;
+font-weight:bold;
+cursor:pointer;
+}
+
+.navbar a:hover{
+color:#00ffcc;
+}
+
+/* Sections */
+.section{
+display:none;
+padding:50px;
+text-align:center;
+}
+
+.active{
+display:block;
+}
+
+/* Hero */
+.hero{
+height:80vh;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+}
+
+/* Glass effect boxes */
+.about-box, .contact-box{
+background:rgba(255,255,255,0.1);
+padding:30px;
+border-radius:12px;
+width:60%;
+margin:auto;
+backdrop-filter:blur(12px);
+box-shadow:0 0 20px rgba(0,0,0,0.5);
+}
+
+.contact-box{
+width:40%;
+}
+
+/* Inputs */
+input, textarea{
+width:90%;
+padding:10px;
+margin:10px;
+border:none;
+border-radius:6px;
+}
+
+/* Button */
+button{
+padding:10px 20px;
+background:#00c853;
+color:white;
+border:none;
+border-radius:6px;
+cursor:pointer;
+}
+
+button:hover{
+background:#009624;
+}
+
+/* Footer */
+.footer{
+text-align:center;
+padding:15px;
+background:rgba(0,0,0,0.7);
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<div class="navbar">
+<h2>🚗 Smart Parking</h2>
+
+<div>
+<a onclick="showPage('home')">Home</a>
+<a onclick="showPage('about')">About</a>
+<a onclick="showPage('contact')">Contact</a>
+<a href="login.html">Login</a>
+
+</div>
+</div>
+
+<!-- HOME -->
+<div id="home" class="section active hero">
+<h1>Smart Parking System</h1>
+<p>Find & Book Parking Slots Easily 🚗</p>
+</div>
+
+<!-- ABOUT -->
+<div id="about" class="section">
+<div class="about-box">
+
+<h1>About Us</h1>
+
+<p>
+Smart Parking System is a web-based application designed to make parking easy and efficient.
+</p>
+
+<p>
+It helps reduce traffic and saves time by providing real-time parking availability.
+</p>
+
+<p>
+Developed as a mini project by CSE students.
+</p>
+
+</div>
+</div>
+
+<!-- CONTACT -->
+<div id="contact" class="section">
+<div class="contact-box">
+
+<h1>Contact Us</h1>
+
+<input type="text" placeholder="Enter Your Name">
+<input type="email" placeholder="Enter Your Email">
+<textarea placeholder="Enter Message"></textarea>
+
+<button onclick="sendMsg()">Send</button>
+
+<p id="msg"></p>
+
+</div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+<p>© 2026 Smart Parking System</p>
+</div>
+
+<script>
+
+function showPage(page){
+document.querySelectorAll(".section").forEach(sec => sec.classList.remove("active"));
+document.getElementById(page).classList.add("active");
+}
+
+function sendMsg(){
+document.getElementById("msg").innerText="✅ Message Sent Successfully!";
+}
+
+</script>
+
+</body>
+</html>

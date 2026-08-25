@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Parking Dashboard</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+height:100vh;
+background:url("https://images.unsplash.com/photo-1503376780353-7e6692767b70") no-repeat center center/cover;
+}
+
+body::before{
+content:"";
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.6);
+z-index:-1;
+}
+
+/* Navbar */
+
+.navbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:15px 40px;
+background:rgba(0,0,0,0.75);
+color:white;
+}
+
+.logo{
+font-size:28px;
+font-weight:bold;
+color:#ffd700;
+}
+
+.nav-links{
+display:flex;
+gap:20px;
+}
+
+.nav-links button{
+padding:10px 18px;
+border:none;
+border-radius:5px;
+cursor:pointer;
+font-weight:bold;
+transition:0.3s;
+}
+
+.profile-btn{
+background:#3498db;
+color:white;
+}
+
+.logout-btn{
+background:#e74c3c;
+color:white;
+}
+
+.nav-links button:hover{
+opacity:0.9;
+transform:scale(1.05);
+}
+
+/* Main */
+
+.container{
+text-align:center;
+padding-top:40px;
+color:white;
+}
+
+h1{
+margin-bottom:10px;
+}
+
+.user{
+font-size:22px;
+color:#ffd700;
+margin:20px 0;
+}
+
+/* Parking Slots */
+
+.parking{
+display:grid;
+grid-template-columns:repeat(4,120px);
+gap:25px;
+justify-content:center;
+margin-top:30px;
+}
+
+.slot{
+width:110px;
+height:110px;
+border-radius:50%;
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+font-weight:bold;
+cursor:pointer;
+transition:0.3s;
+}
+
+.slot:hover{
+transform:scale(1.08);
+}
+
+.available{
+background:#2ecc71;
+}
+
+.booked{
+background:#006400;
+}
+
+.footer{
+margin-top:50px;
+font-size:14px;
+color:#ddd;
+}
+
+/* Profile Modal */
+
+.modal{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.7);
+justify-content:center;
+align-items:center;
+z-index:1000;
+}
+
+.modal-content{
+background:white;
+color:black;
+padding:30px;
+width:350px;
+border-radius:12px;
+text-align:center;
+box-shadow:0 0 20px rgba(0,0,0,0.4);
+}
+
+.modal-content h2{
+margin-bottom:15px;
+color:#3498db;
+}
+
+.modal-content p{
+margin:12px 0;
+font-size:18px;
+}
+
+.close{
+float:right;
+font-size:28px;
+cursor:pointer;
+color:red;
+}
+
+.close-btn{
+margin-top:15px;
+padding:10px 20px;
+border:none;
+background:#3498db;
+color:white;
+border-radius:5px;
+cursor:pointer;
+}
+
+.close-btn:hover{
+background:#2980b9;
+}
+
+</style>
+</head>
+
+<body onload="loadUser(); createSlots();">
+
+<!-- Navbar -->
+
+<div class="navbar">
+
+<div class="logo">
+🚗 Smart Parking
+</div>
+
+<div class="nav-links">
+
+<button class="profile-btn" onclick="openProfile()">
+👤 Profile
+</button>
+
+<button class="logout-btn" onclick="logout()">
+🚪 Logout
+</button>
+
+</div>
+
+</div>
+
+<!-- Main Content -->
+
+<div class="container">
+
+<h1>Dashboard</h1>
+
+<div class="user">
+Welcome, <span id="username"></span>
+</div>
+
+<h2>Available Parking Slots</h2>
+
+<div class="parking" id="parkingSlots"></div>
+
+<div class="footer">
+Smart Parking Management System © 2026
+</div>
+
+</div>
+
+<!-- Profile Popup -->
+
+<div id="profileModal" class="modal">
+
+<div class="modal-content">
+
+<span class="close" onclick="closeProfile()">
+&times;
+</span>
+
+<h2>👤 User Profile</h2>
+
+<p>
+<strong>Name:</strong>
+<span id="profileUser"></span>
+</p>
+
+<p>
+<strong>Status:</strong>
+Active User
+</p>
+
+<p>
+<strong>Role:</strong>
+Customer
+</p>
+
+<button class="close-btn" onclick="closeProfile()">
+Close
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+/* Load User */
+
+function loadUser(){
+
+let user = localStorage.getItem("activeUser");
+
+if(!user){
+user = "Guest";
+}
+
+document.getElementById("username").innerText = user;
+
+}
+
+/* Create Slots */
+
+function createSlots(){
+
+let container =
+document.getElementById("parkingSlots");
+
+container.innerHTML = "";
+
+for(let i=1;i<=8;i++){
+
+let slot=document.createElement("div");
+
+let slotKey="slot_"+i;
+
+if(localStorage.getItem(slotKey)){
+
+slot.classList.add("slot","booked");
+
+slot.innerHTML="P"+i+"<br>Booked";
+
+}else{
+
+slot.classList.add("slot","available");
+
+slot.innerHTML="P"+i+"<br>Available";
+
+}
+
+slot.onclick=function(){
+
+if(localStorage.getItem(slotKey)){
+
+alert("❌ This slot is already booked");
+return;
+
+}
+
+localStorage.setItem("selectedSlot",i);
+
+window.location.href="booking.html";
+
+};
+
+container.appendChild(slot);
+
+}
+
+}
+
+/* Profile */
+
+function openProfile(){
+
+let user =
+localStorage.getItem("activeUser") || "Guest";
+
+document.getElementById("profileUser").innerText =
+user;
+
+document.getElementById("profileModal").style.display =
+"flex";
+
+}
+
+function closeProfile(){
+
+document.getElementById("profileModal").style.display =
+"none";
+
+}
+
+/* Logout */
+
+function logout(){
+
+if(confirm("Are you sure you want to logout?")){
+
+localStorage.removeItem("activeUser");
+
+window.location.href="login.html";
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
